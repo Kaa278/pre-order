@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bangun Apparel - Home</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Swiper -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
+
+  <style>
+    body { font-family: "Poppins", sans-serif; }
+    html { scroll-behavior: smooth; }
+
+    .swiper-slide img {
+      height: 280px;
+      width: 100%;
+      object-fit: cover;
+    }
+
+    .nav-link {
+      font-weight: 500;
+      color: #374151;
+      position: relative;
+    }
+
+    .nav-link.active {
+      color: #4f46e5;
+      font-weight: 700;
+    }
+
+    .nav-link.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -6px;
+      width: 100%;
+      height: 3px;
+      background: #4f46e5;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-gray-800">
+
+<!-- NAVBAR -->
+<nav class="bg-white/80 backdrop-blur shadow sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-4 h-16 flex justify-between items-center">
+    <h1 class="text-2xl font-bold text-indigo-600">Bangun</h1>
+
+    <div class="hidden md:flex gap-8 items-center">
+      <a href="#home" class="nav-link">Home</a>
+      <a href="#products" class="nav-link">Product</a>
+      <a href="produk.html" class="nav-link">Shop</a>
+      <a href="#about" class="nav-link">About</a>
+      <a href="#contact" class="nav-link">Contact</a>
+      <a href="login.html"
+         class="px-4 py-2 border border-indigo-600 text-indigo-600 rounded-lg hover:bg-indigo-50 font-semibold">
+        Admin
+      </a>
+    </div>
+
+    <button id="menuBtn" class="md:hidden">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+          d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div id="mobileMenu" class="hidden px-4 pb-4">
+    <a href="#home" class="block py-2 nav-link">Home</a>
+    <a href="#products" class="block py-2 nav-link">Product</a>
+    <a href="produk.html" class="block py-2 nav-link">Shop</a>
+    <a href="#about" class="block py-2 nav-link">About</a>
+    <a href="#contact" class="block py-2 nav-link">Contact</a>
+    <a href="login.html" class="block py-2 text-indigo-600 font-semibold">Admin</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="home" class="relative min-h-screen flex items-center justify-center
+ bg-gradient-to-br from-indigo-600 via-blue-600 to-purple-600 overflow-hidden">
+
+  <div class="absolute -top-32 -left-32 w-[500px] h-[500px] bg-white/10 rounded-full blur-3xl"></div>
+  <div class="absolute bottom-0 -right-32 w-[400px] h-[400px] bg-white/10 rounded-full blur-3xl"></div>
+
+  <div class="relative z-10 max-w-3xl text-center px-4">
+    <h1 class="text-4xl md:text-5xl font-bold text-white mb-6">
+      Bangun — Apparel & Merchandise
+    </h1>
+    <p class="text-indigo-100 text-lg md:text-xl mb-8">
+      Produk apparel premium dengan desain modern untuk komunitas, organisasi, dan individu.
+    </p>
+    <button id="userBtn"
+      class="px-8 py-3 bg-white text-indigo-600 rounded-xl font-semibold shadow-lg hover:bg-indigo-50 transition">
+      Lihat Produk
+    </button>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products" class="bg-gradient-to-b from-slate-50 to-white py-20">
+  <div class="max-w-7xl mx-auto px-4">
+    <h2 class="text-3xl font-bold text-center mb-14">
+      Featured Products
+    </h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+
+      <!-- CARD 1 -->
+      <div class="bg-white rounded-2xl shadow-md hover:shadow-xl transition overflow-hidden">
+        <div class="swiper swiper-kaos">
+          <div class="swiper-wrapper">
+            <div class="swiper-slide"><img src="images/1.jpeg"></div>
+            <div class="swiper-slide"><img src="images/1d.jpeg"></div>
+          </div>
+          <div class="swiper-pagination-kaos"></div>
+        </div>
+
+        <div class="p-6">
+          <h3 class="text-xl font-bold text-indigo-600 mb-2">T-Shirt Bangun</h3>
+          <p class="text-sm text-gray-600 mb-6">
+            Cotton combed 30s premium, nyaman untuk aktivitas harian & event.
+          </p>
+          <div class="flex gap-3">
+            <button onclick="showDetail('tshirt-1')" class="flex-1 py-2 bg-gray-100 rounded-lg">Detail</button>
+            <button onclick="order('tshirt-1')" class="flex-1 py-2 bg-indigo-600 text-white rounded-lg">Order</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 2 -->
+      <div class="bg-white rounded-2xl shadow-md hover:shadow-xl transition overflow-hidden">
+        <div class="swiper swiper-kaos">
+          <div class="swiper-wrapper">
+            <div class="swiper-slide"><img src="images/2.jpeg"></div>
+            <div class="swiper-slide"><img src="images/2.jpeg"></div>
+            
+          </div>
+          <div class="swiper-pagination-kaos"></div>
+        </div>
+
+        <div class="p-6">
+          <h3 class="text-xl font-bold text-indigo-600 mb-2">T-Shirt Bangun</h3>
+          <p class="text-sm text-gray-600 mb-6">
+            Bahan lebih tebal dengan jahitan rapi untuk komunitas & kerja.
+          </p>
+          <div class="flex gap-3">
+            <button onclick="showDetail('tshirt-2')" class="flex-1 py-2 bg-gray-100 rounded-lg">Detail</button>
+            <button onclick="order('tshirt-2')" class="flex-1 py-2 bg-indigo-600 text-white rounded-lg">Order</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 3 -->
+      <div class="bg-white rounded-2xl shadow-md hover:shadow-xl transition overflow-hidden">
+        <img src="images/c.jpeg" class="h-[280px] w-full object-cover">
+        <div class="p-6">
+          <h3 class="text-xl font-bold text-indigo-600 mb-2">Kaos Custom Design</h3>
+          <p class="text-sm text-gray-600 mb-6">
+            Kirim desain sendiri, kami cetak dengan kualitas terbaik.
+          </p>
+          <div class="flex gap-3">
+            <button onclick="showDetail('custom')" class="flex-1 py-2 bg-gray-100 rounded-lg">Detail</button>
+            <button onclick="order('custom')" class="flex-1 py-2 bg-indigo-600 text-white rounded-lg">Order</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="bg-indigo-50 py-20">
+  <div class="max-w-3xl mx-auto text-center px-4">
+    <h2 class="text-3xl font-bold mb-6">Tentang Kami</h2>
+    <p class="text-gray-700">
+      Bangun adalah brand apparel & merchandise dengan fokus kualitas,
+      desain modern, dan kepuasan pelanggan.
+    </p>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="bg-white py-20">
+  <div class="max-w-7xl mx-auto px-4 text-center">
+    <h2 class="text-3xl font-bold mb-12">Hubungi Kami</h2>
+    <div class="grid md:grid-cols-3 gap-8">
+      <div class="bg-slate-50 p-6 rounded-xl shadow">
+        <h3 class="font-bold text-indigo-600">Email</h3>
+        <p>bangunapparel@gmail.com</p>
+      </div>
+      <div class="bg-slate-50 p-6 rounded-xl shadow">
+        <h3 class="font-bold text-indigo-600">Telepon</h3>
+        <p>+62 895 6223 19775</p>
+      </div>
+      <div class="bg-slate-50 p-6 rounded-xl shadow">
+        <h3 class="font-bold text-indigo-600">Alamat</h3>
+        <p>Indonesia</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="bg-gray-900 text-gray-300 py-6 text-center">
+  <p>&copy; 2025 Bangun. All rights reserved.</p>
+</footer>
+
+<!-- SCRIPT -->
+<script>
+  document.getElementById("menuBtn").onclick = () => {
+    document.getElementById("mobileMenu").classList.toggle("hidden");
+  };
+
+  document.getElementById("userBtn").onclick = () => {
+    window.location.href = "produk.html";
+  };
+
+  new Swiper(".swiper-kaos", {
+    loop: true,
+    autoplay: { delay: 3000 },
+    pagination: { el: ".swiper-pagination-kaos" }
+  });
+
+  // ACTIVE NAV
+  const sections = document.querySelectorAll("section[id]");
+  const navLinks = document.querySelectorAll(".nav-link");
+
+  function setActiveLink() {
+    let scrollY = window.pageYOffset;
+
+    sections.forEach(section => {
+      const sectionTop = section.offsetTop - 120;
+      const sectionHeight = section.offsetHeight;
+      const id = section.getAttribute("id");
+
+      if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
+        navLinks.forEach(link => {
+          link.classList.remove("active");
+          if (link.getAttribute("href") === `#${id}`) {
+            link.classList.add("active");
+          }
+        });
+      }
+    });
+  }
+
+  window.addEventListener("scroll", setActiveLink);
+  setActiveLink();
+
+  function showDetail(product) {
+    window.location.href = "detail.html?product=" + product;
+  }
+
+  function order(product) {
+    localStorage.setItem("selectedProduct", product);
+    window.location.href = "order.html";
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail Produk - Bangun</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
+
+  <style>
+    body { font-family: "Poppins", sans-serif; }
+    .swiper-slide img { object-fit: cover; height: 350px; width: 100%; }
+  </style>
+</head>
+<body class="bg-gray-50">
+
+<!-- NAVBAR -->
+<nav class="bg-white shadow-md sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="flex justify-between items-center h-16">
+      <h1 class="text-2xl font-bold text-indigo-600">Bangun</h1>
+      <button id="backBtn" class="px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300">← Kembali</button>
+    </div>
+  </div>
+</nav>
+
+<div class="max-w-6xl mx-auto px-4 py-12">
+  <div class="bg-white rounded-xl shadow-md overflow-hidden">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 p-8">
+
+      <!-- IMAGE -->
+      <div id="imageContainer" class="rounded-lg overflow-hidden"></div>
+
+      <!-- INFO -->
+      <div id="infoContainer" class="flex flex-col justify-center"></div>
+
+    </div>
+  </div>
+
+  <div class="mt-8 text-center">
+    <button id="orderBtn"
+      class="px-8 py-3 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition">
+      Pesan Sekarang
+    </button>
+  </div>
+</div>
+
+<script>
+  function getQueryParam(name) {
+    return new URLSearchParams(window.location.search).get(name);
+  }
+
+  const productKey =
+    getQueryParam("product") ||
+    localStorage.getItem("selectedProduct") ||
+    "tshirt-1";
+
+  const products = {
+    "tshirt-1": {
+      title: "T-Shirt Bangun",
+      price: "Rp 65.000",
+      desc: "T-shirt cotton combed 30s premium, nyaman dipakai untuk aktivitas harian, komunitas, dan event.",
+      images: [
+        "images/1.jpeg",
+        "images/1d.jpeg"
+      ],
+      details: [
+        "Material: Cotton Combed 30s",
+        "Ukuran: S, M, L, XL, XXL",
+        "Nyaman & adem"
+      ]
+    },
+
+    "tshirt-2": {
+      title: "T-Shirt Bangun",
+      price: "Rp 75.000",
+      desc: "T-shirt dengan bahan lebih tebal dan jahitan rapi, cocok untuk kebutuhan komunitas dan kerja.",
+      images: [
+        "images/2.jpeg"
+      ],
+      details: [
+        "Material: Cotton Premium",
+        "Ukuran: M, L, XL, XXL",
+        "Jahitan rapi & kuat"
+      ]
+    },
+
+    "custom": {
+      title: "Kaos Custom Design",
+      price: "Mulai Rp 70.000",
+      desc: "Kaos custom sesuai desain pelanggan. Kirim gambar atau artwork sendiri, kami cetak dengan kualitas terbaik.",
+      images: [
+        "images/c"
+      ],
+      details: [
+        "Desain dari pelanggan",
+        "Bisa satuan atau banyak",
+        "Cocok untuk event & komunitas"
+      ]
+    }
+  };
+
+  const info = products[productKey];
+
+  document.getElementById("imageContainer").innerHTML = `
+    <div class="swiper swiper-detail rounded-lg">
+      <div class="swiper-wrapper">
+        ${info.images.map(img => `
+          <div class="swiper-slide">
+            <img src="${img}" alt="${info.title}">
+          </div>
+        `).join("")}
+      </div>
+      <div class="swiper-pagination swiper-pagination-detail"></div>
+    </div>
+  `;
+
+  document.getElementById("infoContainer").innerHTML = `
+    <div>
+      <h1 class="text-3xl font-bold text-indigo-600 mb-2">${info.title}</h1>
+      <p class="text-2xl font-bold text-gray-800 mb-4">${info.price}</p>
+      <p class="text-gray-600 mb-6">${info.desc}</p>
+
+      <div class="mb-6">
+        <h3 class="font-bold mb-3">Spesifikasi:</h3>
+        <ul class="space-y-2">
+          ${info.details.map(d => `
+            <li class="text-gray-600 flex items-center">
+              <span class="text-indigo-600 mr-2">✓</span>${d}
+            </li>
+          `).join("")}
+        </ul>
+      </div>
+
+      <div class="bg-blue-50 border border-blue-200 p-4 rounded-lg">
+        <p class="text-sm text-gray-600">
+          <span class="font-semibold text-indigo-600">Info:</span>
+          Untuk produk custom, desain akan dikirim saat pemesanan.
+        </p>
+      </div>
+    </div>
+  `;
+
+  new Swiper(".swiper-detail", {
+    loop: true,
+    autoplay: { delay: 4000 },
+    pagination: { el: ".swiper-pagination-detail", clickable: true }
+  });
+
+  document.getElementById("backBtn").onclick = () => history.back();
+  document.getElementById("orderBtn").onclick = () => {
+    localStorage.setItem("selectedProduct", productKey);
+    window.location.href = "order.html";
+  };
+</script>
+
+</body>
+</html>
