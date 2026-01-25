@@ -1,29 +1,13 @@
-// order.js - FINAL FULL (Firestore dulu, bukti optional via Cloudinary unsigned upload)
-(async function () {
-  // tunggu firebase init
-  if (window.firebaseReady) {
-    await window.firebaseReady.catch(e => console.warn("Firebase not ready:", e));
-  }
+// order.js - LocalStorage Version (No Firestore)
 
-  const db = window.db;
-  if (!db) {
-    alert("Firestore belum siap. Cek firebase-init.js & SDK include.");
-    return;
-  }
-
+(function () {
   // =========================
   // === CLOUDINARY CONFIG ===
- // =========================
-// === CLOUDINARY CONFIG ===
-const CLOUD_NAME = "dfaraowbe";
-const UPLOAD_PRESET = "eavvapvy"; // unsigned preset kamu
-const CLOUDINARY_URL = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`;
-// =========================
-
-  // debug config (biar tau yang kekirim bener)
-  console.log("CLOUD_NAME:", CLOUD_NAME);
-  console.log("UPLOAD_PRESET:", JSON.stringify(UPLOAD_PRESET));
-  console.log("CLOUDINARY_URL:", CLOUDINARY_URL);
+  // =========================
+  const CLOUD_NAME = "dfaraowbe";
+  const UPLOAD_PRESET = "eavvapvy";
+  const CLOUDINARY_URL = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`;
+  // =========================
 
   // Product mapping
   const productNames = {
@@ -35,7 +19,7 @@ const CLOUDINARY_URL = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/uplo
     topi: "Topi Cap UDB"
   };
 
-  // Price mapping (per unit)
+  // Price mapping
   const productPrices = {
     kaos: 65000,
     workshirt: 85000,
@@ -55,7 +39,10 @@ const CLOUDINARY_URL = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/uplo
   if (productSelect) productSelect.value = selected;
 
   function updateDpDisplay() {
-    const qty = Number(document.getElementById("qty").value) || 1;
+    const qtyInput = document.getElementById("qty");
+    if (!qtyInput) return;
+
+    const qty = Number(qtyInput.value) || 1;
     const price = productPrices[selected] || 0;
     const total = price * qty;
     const dp = Math.ceil(total * 0.5);
@@ -82,19 +69,21 @@ const CLOUDINARY_URL = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/uplo
   const qtyEl = document.getElementById("qty");
   if (qtyEl) qtyEl.addEventListener("input", updateDpDisplay);
 
-  // bukti OPTIONAL
   const proofInput = document.getElementById("paymentProof");
   if (proofInput) {
     proofInput.addEventListener("change", function (e) {
       const file = e.target.files[0];
+      const uploadContainer = document.getElementById("uploadProgress");
+      const uploadBar = document.getElementById("uploadBar");
+
       if (!file) {
         paymentProofFile = null;
-        document.getElementById("uploadProgress").classList.add("hidden");
+        if (uploadContainer) uploadContainer.classList.add("hidden");
         return;
       }
       paymentProofFile = file;
-      document.getElementById("uploadBar").style.width = "0%";
-      document.getElementById("uploadProgress").classList.remove("hidden");
+      if (uploadBar) uploadBar.style.width = "0%";
+      if (uploadContainer) uploadContainer.classList.remove("hidden");
     });
   }
 
@@ -103,7 +92,6 @@ const CLOUDINARY_URL = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/uplo
   const form = document.getElementById("orderForm");
   if (!form) return;
 
-  // timeout wrapper biar gak ngegantung
   function withTimeout(promise, ms = 15000) {
     return Promise.race([
       promise,
@@ -113,18 +101,14 @@ const CLOUDINARY_URL = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/uplo
     ]);
   }
 
-  // ==== Upload ke Cloudinary unsigned (pakai fetch) ====
   async function uploadToCloudinary(file, progressBar) {
-    if (!CLOUD_NAME || CLOUD_NAME === "ISI_CLOUD_NAME_KAMU") {
-      throw new Error("cloudinary-not-configured");
-    }
+    if (!CLOUD_NAME) throw new Error("cloudinary-not-configured");
 
     const fd = new FormData();
     fd.append("file", file);
     fd.append("upload_preset", UPLOAD_PRESET);
     fd.append("folder", "orders");
 
-    // progress manual: set 10% dulu biar keliatan jalan
     if (progressBar) {
       progressBar.style.width = "10%";
       progressBar.textContent = "10%";
@@ -136,7 +120,6 @@ const CLOUDINARY_URL = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/uplo
     });
 
     const data = await res.json().catch(() => ({}));
-
     if (!res.ok) {
       console.error("Cloudinary response error:", data);
       throw new Error(data?.error?.message || "cloudinary-upload-failed");
@@ -158,7 +141,6 @@ const CLOUDINARY_URL = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/uplo
     const totalPrice = unitPrice * qtyVal;
     const dpRequired = Math.ceil(totalPrice * 0.5);
 
-    // validasi ukuran & warna wajib
     if (!document.getElementById("size").value) {
       alert("Silakan pilih ukuran!");
       return;
@@ -168,31 +150,6 @@ const CLOUDINARY_URL = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/uplo
       return;
     }
 
-    const order = {
-      product: selected,
-      productName: productNames[selected] || selected,
-      nama: document.getElementById("nama").value,
-      nim: document.getElementById("nim").value,
-      kelas: document.getElementById("kelas").value,
-      phone: document.getElementById("phone").value,
-      size: document.getElementById("size").value,
-      color: document.getElementById("color").value,
-      qty: qtyVal,
-      notes: document.getElementById("notes").value,
-      unitPrice,
-      totalPrice,
-      dpRequired
-    };
-
-    // backup localStorage
-    try {
-      const orders = JSON.parse(localStorage.getItem("orders") || "[]");
-      orders.push({ ...order, createdAt: new Date().toLocaleString("id-ID") });
-      localStorage.setItem("orders", JSON.stringify(orders));
-    } catch (err) {
-      console.warn("localStorage save failed:", err);
-    }
-
     const submitBtn = document.querySelector('#orderForm button[type="submit"]');
     const originalText = submitBtn.textContent;
     submitBtn.disabled = true;
@@ -200,117 +157,101 @@ const CLOUDINARY_URL = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/uplo
 
     const progressBar = document.getElementById("uploadBar");
     const resultEl = document.getElementById("result");
-    resultEl.classList.remove("hidden");
-    resultEl.className =
-      "mt-6 p-4 bg-yellow-100 border border-yellow-300 text-yellow-800 rounded-lg";
-    resultEl.innerHTML =
-      "<div class='text-center'>⏳ Mengirim order, mohon tunggu...</div>";
-
-    // ===== 1) SIMPAN ORDER KE FIRESTORE DULU =====
-    let docRef = null;
-    try {
-      const firestoreOrder = {
-        nama: order.nama,
-        nim: order.nim,
-        kelas: order.kelas,
-        telepon: order.phone,
-        produk: order.productName,
-        jumlah: order.qty,
-        ukuran: order.size,
-        warna: order.color,
-        catatan: order.notes,
-        hargaTotal: order.totalPrice,
-        dp: order.dpRequired,
-        buktiUrl: "-",          // default dulu
-        verified: false,
-        uploadStatus: "no-proof",
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      };
-
-      docRef = await db.collection("orders").add(firestoreOrder);
-      console.log("Order saved Firestore id:", docRef.id);
-    } catch (fireErr) {
-      console.error("FIRESTORE SAVE FAILED:", fireErr);
-      submitBtn.disabled = false;
-      submitBtn.textContent = originalText;
-      resultEl.className =
-        "mt-6 p-4 bg-red-100 border border-red-300 text-red-800 rounded-lg";
-      resultEl.innerHTML =
-        "<div class='text-center'>❌ Gagal menyimpan order ke Firestore.</div>";
-      alert("Gagal menyimpan order ke Firestore. Cek console.");
-      return;
+    if (resultEl) {
+      resultEl.classList.remove("hidden");
+      resultEl.className = "mt-6 p-4 bg-yellow-100 border border-yellow-300 text-yellow-800 rounded-lg";
+      resultEl.innerHTML = "<div class='text-center'>⏳ Sedang memproses order...</div>";
     }
 
-    // ===== 2) COBA UPLOAD BUKTI (kalau ada) =====
+    // 1. Upload Bukti (Optional)
     let buktiUrl = "-";
     let uploadStatus = "no-proof";
 
     if (paymentProofFile) {
       try {
         submitBtn.textContent = "Mengunggah bukti...";
-
         buktiUrl = await withTimeout(
           uploadToCloudinary(paymentProofFile, progressBar),
           15000
         );
-
         uploadStatus = "uploaded";
-
-        await docRef.update({
-          buktiUrl,
-          uploadStatus
-        });
       } catch (uploadErr) {
-        console.warn("CLOUDINARY UPLOAD FAILED, order tetap masuk:", uploadErr);
+        console.warn("Upload gagal:", uploadErr);
         uploadStatus = "failed";
-        try {
-          await docRef.update({ uploadStatus });
-        } catch (e) {}
       }
     }
 
-    // ===== 3) UI FINAL =====
+    // 2. Simpan ke LocalStorage
+    const order = {
+      id: "ORD-" + Date.now(),
+      nama: document.getElementById("nama").value,
+      nim: document.getElementById("nim").value,
+      kelas: document.getElementById("kelas").value,
+      telepon: document.getElementById("phone").value, // Matches admin dashboard expectation
+      phone: document.getElementById("phone").value,   // Dual property just in case
+      produk: productNames[selected] || selected,      // Matches admin dashboard expectation
+      productName: productNames[selected] || selected, // Dual property
+      jumlah: qtyVal,
+      qty: qtyVal,
+      ukuran: document.getElementById("size").value,
+      size: document.getElementById("size").value,
+      warna: document.getElementById("color").value,
+      color: document.getElementById("color").value,
+      catatan: document.getElementById("notes").value,
+      notes: document.getElementById("notes").value,
+      hargaTotal: totalPrice,
+      totalPrice: totalPrice,
+      dpRequired: dpRequired,
+      buktiUrl: buktiUrl,
+      uploadStatus: uploadStatus,
+      createdAt: new Date().toLocaleDateString("id-ID") + ", " + new Date().toLocaleTimeString("id-ID") // Simple string format
+    };
+
+    try {
+      const orders = JSON.parse(localStorage.getItem("orders") || "[]");
+      orders.push(order);
+      // Simpan max 100 order terakhir saja biar ga penuh localStorage (optional safeguard)
+      if (orders.length > 200) orders.shift();
+      localStorage.setItem("orders", JSON.stringify(orders));
+    } catch (err) {
+      alert("Gagal menyimpan ke LocalStorage (Quota exceeded?)");
+      submitBtn.disabled = false;
+      return;
+    }
+
+    // 3. UI Result
     submitBtn.disabled = false;
     submitBtn.textContent = originalText;
 
-    resultEl.className =
-      "mt-6 p-6 bg-green-100 border border-green-400 text-green-800 rounded-lg";
+    if (resultEl) {
+      resultEl.className = "mt-6 p-6 bg-green-100 border border-green-400 text-green-800 rounded-lg";
 
-    if (uploadStatus === "uploaded") {
-      resultEl.innerHTML = `
-        <div class="text-center">
-          <h3 class="text-xl font-bold mb-2">✓ Order + Bukti Masuk</h3>
-          <p class="mb-2">Terima kasih <strong>${order.nama}</strong>, order kamu sudah masuk.</p>
-          <p class="text-sm mb-2">Produk: <strong>${order.productName}</strong> | Jumlah: <strong>${order.qty}</strong></p>
-          <p class="text-xs text-green-700">Admin akan verifikasi bukti DP secara manual.</p>
-        </div>
-      `;
-    } else if (uploadStatus === "failed") {
-      resultEl.innerHTML = `
-        <div class="text-center">
-          <h3 class="text-xl font-bold mb-2">✓ Order Masuk</h3>
-          <p class="mb-2">Order masuk, tapi bukti DP gagal diupload.</p>
-          <p class="text-sm">Silakan kirim bukti ke admin lewat WA / upload ulang nanti.</p>
-        </div>
-      `;
-    } else {
-      resultEl.innerHTML = `
-        <div class="text-center">
-          <h3 class="text-xl font-bold mb-2">✓ Order Masuk</h3>
-          <p class="mb-2">Order kamu sudah masuk. Bukti DP bisa diupload nanti.</p>
-        </div>
-      `;
+      let msg = `<h3 class="text-xl font-bold mb-2">✓ Order Berhasil Disimpan</h3>`;
+      msg += `<p class="mb-2">Terima kasih <strong>${order.nama}</strong>.</p>`;
+
+      if (uploadStatus === "uploaded") {
+        msg += `<p class="text-sm mb-2">Bukti pembayaran berhasil diupload.</p>`;
+      } else if (uploadStatus === "failed") {
+        msg += `<p class="text-sm text-red-600 mb-2">⚠️ Bukti GAGAL diupload, tapi order tetap tersimpan.</p>`;
+      } else {
+        msg += `<p class="text-sm mb-2">Tanpa bukti pembayaran.</p>`;
+      }
+
+      resultEl.innerHTML = `<div class="text-center">${msg}</div>`;
     }
 
-    // reset form
-    document.getElementById("orderForm").style.display = "none";
+    // Reset Form
+    form.style.display = "none";
     paymentProofFile = null;
     if (proofInput) proofInput.value = "";
-    document.getElementById("uploadProgress").classList.add("hidden");
+    if (uploadBar && uploadBar.parentElement) uploadBar.parentElement.classList.add("hidden");
+
   });
 
-  document.getElementById("cancelBtn")
-    .addEventListener("click", () => window.history.back());
-  document.getElementById("backBtn")
-    .addEventListener("click", () => window.history.back());
+  const cancelBtn = document.getElementById("cancelBtn");
+  if (cancelBtn) cancelBtn.addEventListener("click", () => window.history.back());
+
+  const backBtn = document.getElementById("backBtn");
+  if (backBtn) backBtn.addEventListener("click", () => window.history.back());
+
 })();

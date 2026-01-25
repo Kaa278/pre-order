@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Admin Dashboard - Merchandise UDB</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard - Merchandise UDB</title>
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 
 <body class="bg-gray-50">
@@ -22,7 +23,8 @@
         </div>
         <div class="flex items-center gap-4">
           <span id="adminName" class="text-gray-700 font-medium sm:inline"></span>
-          <button id="logoutBtn" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">Logout</button>
+          <button id="logoutBtn"
+            class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">Logout</button>
         </div>
       </div>
     </div>
@@ -30,7 +32,7 @@
 
   <!-- MAIN CONTENT -->
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    
+
     <!-- STATS ROW -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
       <!-- Total Orders -->
@@ -97,53 +99,47 @@
     </div>
 
     <!-- RECENT ORDERS TABLE -->
-    <div class="bg-white rounded-lg shadow-md p-6">
-      <div class="flex justify-between items-center mb-6 flex-wrap gap-3">
-        <h2 class="text-xl font-bold text-gray-800">Recent Orders</h2>
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+      <div class="p-6 border-b border-gray-100 flex justify-between items-center flex-wrap gap-3">
+        <h2 class="text-lg font-bold text-gray-800">Recent Orders</h2>
         <div class="flex gap-2">
-          <button id="downloadBtn" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition text-sm">📥 Download Rekap</button>
-          <button id="refreshBtn" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition text-sm">🔄 Refresh</button>
+          <button id="downloadBtn"
+            class="px-4 py-2 bg-green-50 text-green-600 hover:bg-green-100 rounded-lg transition text-sm font-medium">📥
+            Download CSV</button>
+          <button id="refreshBtn"
+            class="px-4 py-2 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 rounded-lg transition text-sm font-medium">🔄
+            Refresh</button>
         </div>
       </div>
-      
+
       <div class="overflow-x-auto">
-        <table class="w-full">
-          <thead>
-            <tr class="border-b-2 border-gray-200">
-              <th class="text-left py-3 px-4 font-semibold text-gray-700">#</th>
-              <th class="text-left py-3 px-4 font-semibold text-gray-700">Nama</th>
-              <th class="text-left py-3 px-4 font-semibold text-gray-700">Produk</th>
-              <th class="text-left py-3 px-4 font-semibold text-gray-700">Jumlah</th>
-              <th class="text-left py-3 px-4 font-semibold text-gray-700">Ukuran</th>
-              <th class="text-left py-3 px-4 font-semibold text-gray-700">Kontak</th>
-              <th class="text-left py-3 px-4 font-semibold text-gray-700">Waktu</th>
-              <th class="text-left py-3 px-4 font-semibold text-gray-700">Aksi</th>
+        <table class="w-full text-sm text-left">
+          <thead class="bg-gray-50 text-gray-600 font-medium uppercase text-xs">
+            <tr>
+              <th class="py-3 px-6">#</th>
+              <th class="py-3 px-6">Nama</th>
+              <th class="py-3 px-6">Produk</th>
+              <th class="py-3 px-6">Jumlah</th>
+              <th class="py-3 px-6">Ukuran</th>
+              <th class="py-3 px-6">Waktu</th>
+              <th class="py-3 px-6 text-center">Aksi</th>
             </tr>
           </thead>
-          <tbody id="ordersTable" class="divide-y divide-gray-200">
+          <tbody id="ordersTable" class="divide-y divide-gray-100">
             <!-- Will be populated by JS -->
           </tbody>
         </table>
-        <div id="emptyState" class="text-center py-8 text-gray-500">
+        <div id="emptyState" class="hidden text-center py-12 text-gray-400">
+          <p class="mb-2 text-4xl">📭</p>
           <p>Belum ada order masuk.</p>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- FOOTER -->
-  <footer class="bg-gray-800 text-white py-6 mt-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-      <p class="text-sm">&copy; 2025 Admin Dashboard Merchandise UDB. Last updated: <span id="lastUpdate">-</span></p>
-    </div>
-  </footer>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-
-  <script src="js/firebase-init.js"></script>
+  <!-- Local Logic Only -->
   <script src="js/admin-dashboard.js"></script>
 
 </body>
+
 </html>
